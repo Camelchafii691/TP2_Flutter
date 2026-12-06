@@ -10,7 +10,13 @@ Application web Flutter de vente de vêtements de seconde main, réalisée pour 
 - Profil modifiable avec date de naissance, adresse, code postal et ville.
 - Ajout d’un vêtement depuis le profil. Gemini 3.5 Flash-Lite analyse la photo et préremplit le formulaire. Les données sont enregistrées dans Firestore après validation.
 
-## Lancer et tester dans Chrome
+## Tester la démo en ligne
+
+Ouvrir [Dressing Bis](https://tp2-boutique-6a236.web.app) dans un navigateur et se connecter avec un compte de démonstration ci-dessous.
+
+Pour tester Gemini, aller dans **Profil → Ajouter un vêtement**, importer une image JPG, PNG ou WebP de 700 Ko maximum et vérifier que le formulaire se préremplit.
+
+## Lancer le projet en local
 
 Depuis la racine du projet :
 
@@ -28,7 +34,7 @@ Pour une nouvelle installation sur un autre navigateur, l’analyse Gemini peut 
 | Compte | E-mail | Mot de passe |
 |---|---|---|
 | Client 1 | `client1@example.com` | `client123` |
-| Client 2 | `client2@example.com` | `DBis!xnirINO9mFvoC5a0` |
+| Client 2 | `client2@example.com` | `douaa123` |
 
 ## Vérifications
 
