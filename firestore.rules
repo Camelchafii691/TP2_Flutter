@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /vetements/{vetementId} {
+      function vetementValide() {
+        let article = request.resource.data;
+        return article.keys().hasOnly(
+          ['titre', 'categorie', 'taille', 'marque', 'prix', 'image', 'auteurUid']
+        )
+          && article.auteurUid == request.auth.uid
+          && article.titre is string && article.titre.size() > 0 && article.titre.size() <= 100
+          && article.categorie in ['Haut', 'Pantalon', 'Short', 'Robe', 'Jupe', 'Veste', 'Autre']
+          && article.taille is string && article.taille.size() > 0 && article.taille.size() <= 20
+          && article.marque is string && article.marque.size() > 0 && article.marque.size() <= 80
+          && article.prix is int && article.prix >= 1 && article.prix <= 9999999
+          && article.image is bytes && article.image.size() > 0 && article.image.size() <= 716800;
+      }
+
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && vetementValide();
+      allow update: if request.auth != null
+        && resource.data.auteurUid == request.auth.uid
+        && request.resource.data == resource.data;
+    }
+
+    match /utilisateurs/{userId} {
+      function estTitulaire() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function profilValide() {
+        let profil = request.resource.data;
+        return profil.dateNaissance is string
+          && profil.dateNaissance.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+          && profil.adresse is string && profil.adresse.size() <= 200
+          && profil.codePostal is string
+          && profil.codePostal.matches('^[0-9]{0,10}$')
+          && profil.ville is string && profil.ville.size() <= 100;
+      }
+
+      allow read: if estTitulaire();
+      allow create: if estTitulaire() && profilValide()
+        && request.resource.data.keys()
+          .hasOnly(['dateNaissance', 'adresse', 'codePostal', 'ville']);
+      allow update: if estTitulaire() && profilValide()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['dateNaissance', 'adresse', 'codePostal', 'ville']);
+    }
+
+    match /utilisateurs/{userId}/panier/{vetementId} {
+      allow read, delete: if request.auth != null
+        && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && exists(/databases/$(database)/documents/vetements/$(vetementId))
+        && request.resource.data.keys().hasOnly(['ajouteLe'])
+        && request.resource.data.ajouteLe == request.time;
+    }
+  }
+}
